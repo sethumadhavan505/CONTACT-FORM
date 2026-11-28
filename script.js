@@ -50,7 +50,7 @@ form.addEventListener("submit", async function (e) {
     const gmailUsername = gmailMatch ? gmailMatch[1] : "";
 
     // Reject obvious placeholder/random usernames as well as malformed Gmail addresses.
-    const hasLongRepeatedRun = /(.)\\1{3,}/i.test(gmailUsername);
+    const hasLongRepeatedRun = /(.)\1{3,}/i.test(gmailUsername);
     const hasLongConsonantRun = /[bcdfghjklmnpqrstvwxyz]{5,}/i.test(gmailUsername);
     const hasValidDots = !gmailUsername.includes("..") &&
         !gmailUsername.startsWith(".") &&
