@@ -330,3 +330,34 @@ textarea{
 .login-status.verified {
     color: #8ff0ad;
 }
+
+
+/* Custom email validation popup */
+.validation-overlay{
+    position:fixed; inset:0; z-index:100000;
+    display:flex; align-items:center; justify-content:center;
+    padding:20px; background:rgba(0,0,0,.58);
+    opacity:0; visibility:hidden;
+    transition:opacity .2s ease, visibility .2s ease;
+}
+.validation-overlay.show{opacity:1; visibility:visible;}
+.validation-box{
+    width:min(100%,390px); padding:30px 26px 24px;
+    border-radius:16px; background:#fff; color:#222;
+    text-align:center; box-shadow:0 18px 55px rgba(0,0,0,.3);
+    transform:translateY(8px) scale(.98); transition:transform .2s ease;
+}
+.validation-overlay.show .validation-box{transform:translateY(0) scale(1);}
+.validation-icon{
+    width:54px; height:54px; margin:0 auto 14px;
+    display:grid; place-items:center; border-radius:50%;
+    background:#fff3cd; color:#b7791f; font-size:30px; font-weight:800;
+}
+.validation-box h2{margin:0 0 10px; color:#222; font-size:22px;}
+.validation-box p{margin:0 0 22px; color:#666; font-size:16px;}
+#emailErrorOk{
+    width:100%; min-height:48px; border:0; border-radius:8px;
+    background:#4CAF50; color:#fff; font-size:16px;
+    font-weight:700; cursor:pointer;
+}
+#emailErrorOk:hover{background:#388e3c;}
