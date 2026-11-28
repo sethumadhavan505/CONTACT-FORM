@@ -17,9 +17,14 @@ form.addEventListener("submit", async function (e) {
         return;
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        alert("Please enter a valid email address.");
-        document.getElementById("email").focus();
+    // Accept Gmail addresses only. This checks the address format, not mailbox ownership.
+    const gmailMatch = email.match(/^([a-zA-Z0-9][a-zA-Z0-9._%+-]{4,28}[a-zA-Z0-9])@gmail\.com$/i);
+    const gmailUsername = gmailMatch ? gmailMatch[1] : "";
+
+    if (!gmailMatch || gmailUsername.includes("..") || gmailUsername.startsWith(".") || gmailUsername.endsWith(".")) {
+        alert("Please enter a valid Gmail address (example@gmail.com). Other domains such as example.com are not accepted.");
+        const emailField = document.getElementById("email");
+        emailField.focus();
         return;
     }
 
