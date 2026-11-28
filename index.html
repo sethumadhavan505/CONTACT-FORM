@@ -10,14 +10,14 @@
 </head>
 <body>
     <div class="container">
-        <form id="contact-form">
+        <form id="contact-form" novalidate>
             <h1>Contact Form</h1>
 
             <label for="name">Name:</label>
             <input type="text" id="name" placeholder="Enter your name" required>
 
             <label for="email">Email:</label>
-            <input type="email" id="email" placeholder="Enter your Gmail address" autocomplete="email" pattern="[A-Za-z0-9][A-Za-z0-9._%+-]{4,28}[A-Za-z0-9]@gmail\.com" title="Enter a valid Gmail address (example@gmail.com)." required>
+            <input type="email" id="email" placeholder="Enter your Gmail address" autocomplete="email" required>
 
             <label for="mobile">Mobile No:</label>
             <input type="tel" id="mobile" placeholder="Enter your mobile number"
@@ -40,6 +40,15 @@
             <h2>Thank You for Contacting ODRS TEAM!</h2>
             <p>Your message has been sent successfully. We appreciate you contacting ODRS TEAM. We will get back to you soon.</p>
             <button type="button" id="backToOdrsBtn">Back to ODRS Website</button>
+        </div>
+    </div>
+
+    <div class="validation-overlay" id="emailErrorPopup" role="alertdialog" aria-modal="true" aria-labelledby="emailErrorTitle">
+        <div class="validation-box">
+            <div class="validation-icon">!</div>
+            <h2 id="emailErrorTitle">Invalid Email Address</h2>
+            <p>Please enter correct email address.</p>
+            <button type="button" id="emailErrorOk">OK</button>
         </div>
     </div>
 
