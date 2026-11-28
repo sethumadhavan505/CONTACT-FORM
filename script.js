@@ -27,6 +27,17 @@ form.addEventListener("submit", async function (e) {
 
     if (sendBtn.disabled) return;
 
+    const nameField = document.getElementById("name");
+    const messageField = document.getElementById("message");
+    if (!nameField.value.trim()) {
+        nameField.focus();
+        return;
+    }
+    if (!messageField.value.trim()) {
+        messageField.focus();
+        return;
+    }
+
     const email = document.getElementById("email").value.trim();
     if (!email) {
         showEmailError();
