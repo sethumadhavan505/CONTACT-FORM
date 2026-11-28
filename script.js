@@ -49,7 +49,14 @@ form.addEventListener("submit", async function (e) {
     const gmailMatch = email.match(/^([a-zA-Z0-9][a-zA-Z0-9._%+-]{4,28}[a-zA-Z0-9])@gmail\.com$/i);
     const gmailUsername = gmailMatch ? gmailMatch[1] : "";
 
-    if (!gmailMatch || gmailUsername.includes("..") || gmailUsername.startsWith(".") || gmailUsername.endsWith(".")) {
+    // Reject obvious placeholder/random usernames as well as malformed Gmail addresses.
+    const hasLongRepeatedRun = /(.)\\1{3,}/i.test(gmailUsername);
+    const hasLongConsonantRun = /[bcdfghjklmnpqrstvwxyz]{5,}/i.test(gmailUsername);
+    const hasValidDots = !gmailUsername.includes("..") &&
+        !gmailUsername.startsWith(".") &&
+        !gmailUsername.endsWith(".");
+
+    if (!gmailMatch || !hasValidDots || hasLongRepeatedRun || hasLongConsonantRun) {
         showEmailError();
         return;
     }
