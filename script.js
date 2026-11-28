@@ -3,6 +3,23 @@ emailjs.init("6ou6FUbff378jGxUO");
 
 const form = document.getElementById("contact-form");
 const sendBtn = document.getElementById("sendBtn");
+const emailErrorPopup = document.getElementById("emailErrorPopup");
+const emailErrorOk = document.getElementById("emailErrorOk");
+
+function showEmailError() {
+    emailErrorPopup.classList.add("show");
+    emailErrorOk.focus();
+}
+
+function closeEmailError() {
+    emailErrorPopup.classList.remove("show");
+    document.getElementById("email").focus();
+}
+
+emailErrorOk.addEventListener("click", closeEmailError);
+emailErrorPopup.addEventListener("click", (event) => {
+    if (event.target === emailErrorPopup) closeEmailError();
+});
 
 // Submit contact form
 form.addEventListener("submit", async function (e) {
@@ -12,7 +29,7 @@ form.addEventListener("submit", async function (e) {
 
     const email = document.getElementById("email").value.trim();
     if (!email) {
-        alert("Please enter your email address.");
+        showEmailError();
         document.getElementById("email").focus();
         return;
     }
@@ -22,9 +39,7 @@ form.addEventListener("submit", async function (e) {
     const gmailUsername = gmailMatch ? gmailMatch[1] : "";
 
     if (!gmailMatch || gmailUsername.includes("..") || gmailUsername.startsWith(".") || gmailUsername.endsWith(".")) {
-        alert("Please enter a valid Gmail address (example@gmail.com). Other domains such as example.com are not accepted.");
-        const emailField = document.getElementById("email");
-        emailField.focus();
+        showEmailError();
         return;
     }
 
