@@ -57,7 +57,7 @@ form.addEventListener("submit", async function (e) {
     }
 });
 
-// Submit Again
-document.getElementById("submitAgainBtn").addEventListener("click", function () {
-    window.location.href = "https://odrs-contact-form.vercel.app/";
+// Return to the main ODRS website after successful submission.
+document.getElementById("backToOdrsBtn").addEventListener("click", function () {
+    window.location.href = "https://odrs-company-io.vercel.app/";
 });
