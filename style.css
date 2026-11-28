@@ -71,6 +71,9 @@ textarea{
 
 .back-btn{
     background:#555;
+    font-size:14px;
+    white-space:nowrap;
+    padding:12px 8px;
 }
 
 .back-btn:hover{
