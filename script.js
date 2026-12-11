@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
 emailjs.init("6ou6FUbff378jGxUO");
 
@@ -62,6 +62,8 @@ async function initializeGoogleSignIn() {
 
         const app = initializeApp(firebaseConfig);
         auth = getAuth(app);
+        // Keep the Google sign-in session on this browser across visits and restarts.
+        await setPersistence(auth, browserLocalPersistence);
         const googleProvider = new GoogleAuthProvider();
         googleProvider.setCustomParameters({ prompt: "select_account" });
 
