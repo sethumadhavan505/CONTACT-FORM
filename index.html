@@ -24,16 +24,16 @@
                     </svg>
                     <span>Continue with Google</span>
                 </button>
-                <span class="login-status" id="loginStatus" role="status" aria-live="polite">Sign in to use your verified Gmail address.</span>
+                <span class="login-status" id="loginStatus" role="status" aria-live="polite">Verify your email securely with Google.</span>
             </div>
 
-            <div class="form-divider"><span>OR ENTER DETAILS MANUALLY</span></div>
+            <div class="verified-email-field" id="verifiedEmailField" hidden>
+                <label for="email">Verified Email:</label>
+                <input type="email" id="email" readonly aria-readonly="true">
+            </div>
 
             <label for="name">Name:</label>
             <input type="text" id="name" placeholder="Enter your name" autocomplete="name" required>
-
-            <label for="email">Email:</label>
-            <input type="email" inputmode="email" id="email" placeholder="Enter your Gmail address" autocomplete="email" required>
 
             <label for="mobile">Mobile No:</label>
             <input type="tel" id="mobile" placeholder="Enter your mobile number"
@@ -61,9 +61,15 @@
 
     <div class="validation-overlay" id="emailErrorPopup" role="alertdialog" aria-modal="true" aria-labelledby="emailErrorTitle">
         <div class="validation-box">
-            <div class="validation-icon">!</div>
-            <h2 id="emailErrorTitle">Invalid Email Address</h2>
-            <p>Please enter a valid Gmail address or continue with Google.</p>
+            <div class="validation-icon" aria-hidden="true">
+                <svg viewBox="0 0 64 64" width="54" height="54">
+                    <path d="M32 5 L60 55 H4 Z" fill="#f4b400" stroke="#d99a00" stroke-width="2.5" stroke-linejoin="round"/>
+                    <path d="M32 20 V37" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+                    <circle cx="32" cy="46" r="2.8" fill="#fff"/>
+                </svg>
+            </div>
+            <h2 id="emailErrorTitle">Please try again later</h2>
+            <p>We couldn't complete Google sign-in. Please try again later.</p>
             <button type="button" id="emailErrorOk">OK</button>
         </div>
     </div>
