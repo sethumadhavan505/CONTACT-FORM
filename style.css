@@ -361,3 +361,32 @@ textarea{
     font-weight:700; cursor:pointer;
 }
 #emailErrorOk:hover{background:#388e3c;}
+
+
+/* Google sign-in */
+.google-account { margin-top: -8px; }
+.google-btn {
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    background: #fff;
+    color: #3c4043;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s ease, box-shadow .2s ease;
+}
+.google-btn:hover { background: #f7f8f8; box-shadow: 0 2px 5px rgba(0,0,0,.18); }
+.google-btn:disabled { opacity: .65; cursor: wait; }
+.google-btn.google-connected { background: #e8f5e9; border-color: #4caf50; color: #226b2b; }
+.login-status { display:block; min-height:18px; margin-top:8px; color:#f4d6d6; font-size:13px; text-align:center; }
+.login-status.verified { color:#91e6a0; }
+.form-divider { display:flex; align-items:center; gap:12px; margin:18px 0 4px; color:#d0d0d0; font-size:11px; letter-spacing:1px; }
+.form-divider::before, .form-divider::after { content:""; flex:1; height:1px; background:rgba(255,255,255,.25); }
+input[readonly] { background:#edf7ee; color:#275d2c; cursor:not-allowed; }
