@@ -68,8 +68,12 @@ async function initializeGoogleSignIn() {
         googleProvider.setCustomParameters({ prompt: "select_account" });
 
         onAuthStateChanged(auth, user => {
-            if (user && user.email && user.email.toLowerCase().endsWith("@gmail.com")) showVerifiedEmail(user);
-            else resetGoogleSignIn();
+            // Google sign-in supplies Google's verified-email status to Firebase.
+            if (user && user.email && user.emailVerified && user.email.toLowerCase().endsWith("@gmail.com")) {
+                showVerifiedEmail(user);
+            } else {
+                resetGoogleSignIn();
+            }
         });
 
         googleSignInBtn.addEventListener("click", async () => {
@@ -79,7 +83,8 @@ async function initializeGoogleSignIn() {
             try {
                 const result = await signInWithPopup(auth, googleProvider);
                 const user = result.user;
-                if (!user.email || !user.email.toLowerCase().endsWith("@gmail.com")) {
+                // Accept the account only when Google confirms that the Gmail address is verified.
+                if (!user.email || !user.emailVerified || !user.email.toLowerCase().endsWith("@gmail.com")) {
                     await signOut(auth);
                     resetGoogleSignIn();
                     showSignInError();
@@ -109,7 +114,8 @@ initializeGoogleSignIn();
 form.addEventListener("submit", async event => {
     event.preventDefault();
     if (sendBtn.disabled) return;
-    if (!verifiedGoogleEmail || !auth || !auth.currentUser || auth.currentUser.email !== verifiedGoogleEmail) {
+    if (!verifiedGoogleEmail || !auth || !auth.currentUser || !auth.currentUser.emailVerified ||
+        auth.currentUser.email !== verifiedGoogleEmail || !auth.currentUser.email.toLowerCase().endsWith("@gmail.com")) {
         showSignInError();
         return;
     }
