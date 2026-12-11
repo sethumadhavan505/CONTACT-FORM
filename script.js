@@ -1,24 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import {
-    getAuth,
-    GoogleAuthProvider,
-    signInWithPopup,
-    onAuthStateChanged,
-    signOut
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-
-/* Replace these values with your Firebase Web App configuration. */
-const firebaseConfig = {
-    apiKey: "YOUR_FIREBASE_API_KEY",
-    authDomain: "YOUR_FIREBASE_PROJECT_ID.firebaseapp.com",
-    projectId: "YOUR_FIREBASE_PROJECT_ID",
-    appId: "YOUR_FIREBASE_APP_ID"
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const googleProvider = new GoogleAuthProvider();
-googleProvider.setCustomParameters({ prompt: "select_account" });
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
 emailjs.init("6ou6FUbff378jGxUO");
 
@@ -32,6 +13,7 @@ const nameField = document.getElementById("name");
 const errorPopup = document.getElementById("emailErrorPopup");
 const errorOk = document.getElementById("emailErrorOk");
 
+let auth = null;
 let verifiedGoogleEmail = "";
 
 function showSignInError() {
@@ -43,7 +25,7 @@ function closeSignInError() {
     googleSignInBtn.focus();
 }
 errorOk.addEventListener("click", closeSignInError);
-errorPopup.addEventListener("click", (event) => {
+errorPopup.addEventListener("click", event => {
     if (event.target === errorPopup) closeSignInError();
 });
 
@@ -57,7 +39,6 @@ function showVerifiedEmail(user) {
     loginStatus.textContent = "Google email verified successfully.";
     loginStatus.classList.add("verified");
 }
-
 function resetGoogleSignIn() {
     verifiedGoogleEmail = "";
     emailField.value = "";
@@ -67,70 +48,80 @@ function resetGoogleSignIn() {
     loginStatus.classList.remove("verified");
 }
 
-// Restore an existing Firebase session, if one is already signed in.
-onAuthStateChanged(auth, (user) => {
-    if (user && user.email && user.email.toLowerCase().endsWith("@gmail.com")) {
-        showVerifiedEmail(user);
-    } else {
-        resetGoogleSignIn();
-    }
-});
-
-googleSignInBtn.addEventListener("click", async () => {
+async function initializeGoogleSignIn() {
     googleSignInBtn.disabled = true;
-    loginStatus.textContent = "Connecting to Google...";
+    loginStatus.textContent = "Preparing secure Google sign-in...";
     try {
-        const result = await signInWithPopup(auth, googleProvider);
-        const user = result.user;
-
-        if (!user.email || !user.email.toLowerCase().endsWith("@gmail.com")) {
-            await signOut(auth);
-            resetGoogleSignIn();
-            showSignInError();
-            return;
+        // The Vercel function reads the public Firebase web config from Environment Variables.
+        const response = await fetch("/api/firebase-config", { headers: { Accept: "application/json" }, cache: "no-store" });
+        if (!response.ok) throw new Error("Firebase config endpoint returned " + response.status);
+        const firebaseConfig = await response.json();
+        if (!firebaseConfig.apiKey || !firebaseConfig.authDomain || !firebaseConfig.projectId || !firebaseConfig.appId) {
+            throw new Error("Firebase configuration is incomplete.");
         }
 
-        showVerifiedEmail(user);
-    } catch (error) {
-        console.error("Google sign-in failed:", error);
-        resetGoogleSignIn();
-        showSignInError();
-    } finally {
-        googleSignInBtn.disabled = false;
-    }
-});
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        const googleProvider = new GoogleAuthProvider();
+        googleProvider.setCustomParameters({ prompt: "select_account" });
 
-// Contact form can only be submitted after successful Google sign-in.
-form.addEventListener("submit", async (event) => {
+        onAuthStateChanged(auth, user => {
+            if (user && user.email && user.email.toLowerCase().endsWith("@gmail.com")) showVerifiedEmail(user);
+            else resetGoogleSignIn();
+        });
+
+        googleSignInBtn.addEventListener("click", async () => {
+            if (!auth) return showSignInError();
+            googleSignInBtn.disabled = true;
+            loginStatus.textContent = "Connecting to Google...";
+            try {
+                const result = await signInWithPopup(auth, googleProvider);
+                const user = result.user;
+                if (!user.email || !user.email.toLowerCase().endsWith("@gmail.com")) {
+                    await signOut(auth);
+                    resetGoogleSignIn();
+                    showSignInError();
+                    return;
+                }
+                showVerifiedEmail(user);
+            } catch (error) {
+                console.error("Google sign-in failed:", error.code, error.message);
+                resetGoogleSignIn();
+                showSignInError();
+            } finally {
+                googleSignInBtn.disabled = false;
+            }
+        });
+
+        googleSignInBtn.disabled = false;
+        loginStatus.textContent = "Verify your email securely with Google.";
+    } catch (error) {
+        console.error("Firebase initialization failed:", error);
+        loginStatus.textContent = "Google sign-in is temporarily unavailable.";
+        showSignInError();
+        // Leave disabled if Firebase config cannot be loaded.
+    }
+}
+initializeGoogleSignIn();
+
+form.addEventListener("submit", async event => {
     event.preventDefault();
     if (sendBtn.disabled) return;
-
-    if (!verifiedGoogleEmail || !auth.currentUser || auth.currentUser.email !== verifiedGoogleEmail) {
+    if (!verifiedGoogleEmail || !auth || !auth.currentUser || auth.currentUser.email !== verifiedGoogleEmail) {
         showSignInError();
         return;
     }
-    if (!nameField.value.trim()) {
-        nameField.focus();
-        return;
-    }
+    if (!nameField.value.trim()) return nameField.focus();
+
     const mobile = document.getElementById("mobile").value.trim();
     if (!/^[0-9]{10}$/.test(mobile)) {
         alert("Please enter a valid 10-digit mobile number.");
         return;
     }
     const message = document.getElementById("message").value.trim();
-    if (!message) {
-        document.getElementById("message").focus();
-        return;
-    }
+    if (!message) return document.getElementById("message").focus();
 
-    const templateParams = {
-        name: nameField.value.trim(),
-        email: verifiedGoogleEmail,
-        mobile,
-        message
-    };
-
+    const templateParams = { name: nameField.value.trim(), email: verifiedGoogleEmail, mobile, message };
     sendBtn.disabled = true;
     sendBtn.textContent = "Sending...";
     try {
